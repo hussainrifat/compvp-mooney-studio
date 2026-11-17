@@ -173,8 +173,3 @@ No face images are stored in this repository.
   IEEE TPAMI, 2005.
 - L. Yang et al. *Depth Anything V2.* 2024.
 - Qwen Team. *Qwen2.5-VL Technical Report.* 2025.
-
-## Author
-
-**Jakir Hussain Rifat**, MSc Artificial Intelligence, FAU Erlangen-Nürnberg.
-Developed for the course *Computational Visual Perception*, with AI assistance (Claude Code) under the author's direction.
