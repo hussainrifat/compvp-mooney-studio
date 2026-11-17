@@ -1,0 +1,23 @@
+# environments / caches
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
+
+# personal notes (never pushed)
+*.md
+
+# dataset and everything derived from it (Extended Yale B is research-use only; no face images in the repo)
+data/
+project/
+figures/
+outputs_raw/
+analysis/
+batch_output/
+logs/
+
+# submission artefacts
+*.zip
+slides/*.pptx
+slides/*.pdf
+slides/deck_numbers.json
