@@ -4,8 +4,9 @@ __pycache__/
 node_modules/
 .DS_Store
 
-# personal notes (never pushed)
+# personal notes (never pushed); only the public README is tracked
 *.md
+!README.md
 
 # dataset and everything derived from it (Extended Yale B is research-use only; no face images in the repo)
 data/

@@ -1,0 +1,180 @@
+<p align="center">
+  <img src="assets/logo_full.png" alt="Mooney Image Tool" width="300">
+</p>
+
+<h1 align="center">Mooney Studio</h1>
+
+<p align="center">
+  Generate Mooney images with an exact share of white pixels, and test how modern vision systems perceive them.
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.12-0B1F4A">
+  <img alt="Gradio" src="https://img.shields.io/badge/GUI-Gradio%205-155EEF">
+  <img alt="PyTorch MPS" src="https://img.shields.io/badge/PyTorch-MPS%20%7C%20CPU-155EEF">
+  <img alt="Ollama" src="https://img.shields.io/badge/VLM-Ollama-0B1F4A">
+</p>
+
+---
+
+## Overview
+
+Mooney images are two-tone pictures of faces or objects under strong light. Humans can still see a face and even its
+3D shape in them; this project asks **how well state-of-the-art computer vision systems do the same**.
+
+The repository contains the complete pipeline for Part 1 of the *Computational Visual Perception* project
+(FAU Erlangen-Nürnberg):
+
+1. **Data**: 100 faces from the Extended Yale Face Database B, selected with a reproducible, stratified rule
+   (all 38 subjects, light from the left/right in equal numbers, mild / medium / strong side light).
+2. **Mooney generation**: a CLI and a GUI that turn any image into a Mooney image with full control over blur strength
+   and the percentage of white pixels, including batch processing.
+3. **Vision systems**: every original and every Mooney image is processed by
+   - **Depth Anything V2 Small**: monocular depth estimation
+   - **Qwen2.5-VL 7B**: a vision-language model asked inverse-rendering questions
+     (is there a face, where does the light come from, how is the head turned?)
+4. **Analysis**: original vs. Mooney results, scored against the ground-truth light direction encoded in the Yale B file names.
+
+## How a Mooney image is made
+
+```
+image ──► grayscale ──► Gaussian blur (σ) ──► threshold t ──► binary image (0 / 255)
+                                                   ▲
+                    binary search on t until exactly N % of the pixels are white
+```
+
+Instead of hand-tuning a threshold per image, the threshold is found by **binary search**: raising `t` makes fewer
+pixels white, so the white fraction is monotone in `t` and the search converges to the requested percentage
+(e.g. 40.00 % for every image). This follows the procedure described by Egger et al. (see [References](#references)).
+
+Settings used for the submission: **σ = 4 px, 40 % white, native resolution (168 × 192)**. The original paper used
+16 % white on renders with a black background; the Yale B crops contain only the face, where 16 % leaves just a few
+highlights, so the share was raised to keep a comparable visual density on the face.
+
+## Mooney Studio (GUI)
+
+A Gradio workspace with a processing sidebar and side-by-side previews.
+
+- Blur strength and white-pixel target with synchronized sliders and number inputs; resize and invert options
+- Original and Mooney result side by side, plus a before/after comparison slider
+- Processing details computed for every image: input/output size, σ, target and achieved white share,
+  threshold, processing time
+- Export of the result as lossless PNG
+- Batch mode: upload files or point to a folder, preview all results, download them as a ZIP
+- Responsive layout for desktop, tablet and phone; always rendered in the light theme
+
+```bash
+cd mooney_tool
+python app.py            # opens http://127.0.0.1:7860
+```
+
+## Repository structure
+
+```
+├── mooney_tool/
+│   ├── mooney.py          # core: prepare(), find_threshold(), make_mooney(), white_fraction()
+│   ├── cli.py             # generate / sheet / subset commands
+│   ├── app.py             # Mooney Studio GUI (Gradio)
+│   └── ui_style.py        # GUI design system (theme, CSS, HTML snippets)
+├── select_dataset.py      # stratified selection of 100 Yale B images + metadata.csv
+├── run_depth.py           # vision system 1: Depth Anything V2 Small
+├── run_vlm.py             # vision system 2: Qwen2.5-VL 7B via Ollama
+├── analyze.py             # original-vs-Mooney analysis and figures
+├── check_submission.py    # verifies folder structure, builds the zip and its md5
+├── slides/build_deck.js   # builds the result slides (pptxgenjs)
+├── assets/                # logo
+└── requirements.txt
+```
+
+## Installation
+
+Tested on macOS (Apple Silicon, PyTorch MPS). On other platforms the depth model falls back to the CPU.
+
+```bash
+git clone https://github.com/hussainrifat/compvp-mooney-studio.git
+cd compvp-mooney-studio
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+The vision-language model runs locally through [Ollama](https://ollama.com):
+
+```bash
+ollama pull qwen2.5vl:7b
+```
+
+Depth Anything V2 Small is downloaded automatically from Hugging Face on first use.
+
+## Usage
+
+All commands are run from the repository root unless stated otherwise.
+
+**1. Dataset.** Download the *Extended Yale Face Database B (cropped)* yourself (it is not included in this
+repository) and extract it to `data/raw/CroppedYale/`. Then select the 100 images:
+
+```bash
+python select_dataset.py            # -> data/selected/face_001.png … face_100.png, data/metadata.csv
+```
+
+**2. Mooney images.**
+
+```bash
+python mooney_tool/cli.py generate data/selected project --blur 4 --white 40 --size 0
+python mooney_tool/cli.py sheet project/Mooney sheet.jpg --cols 10     # contact sheet for manual selection
+python mooney_tool/cli.py subset project face_005 face_013 …           # copy the chosen top 10
+```
+
+**3. Vision systems.** Both scripts process `project/Original` and `project/Mooney` and skip finished files.
+
+```bash
+python run_depth.py                 # -> project/Result1/{Original,Mooney}/*.png
+python run_vlm.py                   # -> project/Result2/{Original,Mooney}/*.json
+```
+
+**4. Analysis and submission.**
+
+```bash
+python analyze.py                   # -> analysis/*.csv, figures/*.png
+python check_submission.py --pptx slides.pptx --zip submission.zip
+```
+
+## Key findings
+
+| | Original | Mooney |
+|---|---|---|
+| Depth: correlation with the original depth map | — | r = −0.09 (chance level: −0.07) |
+| Depth: how strongly depth follows pixel brightness, \|r\| | 0.13 | 0.72 |
+| VLM: face detected | 100 % | 66 % |
+| VLM: light direction (left/right) correct | 50 % | 19 % |
+| VLM: head pose correctly reported as frontal | 96 % | 16 % |
+
+- On Mooney images the depth model no longer recovers the face: its depth map is no closer to the true shape than
+  that of a different face, and it largely follows the black/white regions instead.
+- The VLM recognises fewer faces in Mooney images and often reads the light/shadow boundary as a turned head.
+  When it does name a light direction on a Mooney image, it is right in 19 of 21 cases.
+
+## Data and models
+
+| Component | Source | Licence |
+|---|---|---|
+| Extended Yale Face Database B (cropped) | Georghiades et al.; Lee et al. | research use; **not redistributed here** |
+| Depth Anything V2 Small | `depth-anything/Depth-Anything-V2-Small-hf` | Apache-2.0 |
+| Qwen2.5-VL 7B Instruct | `qwen2.5vl:7b` (Ollama) | Apache-2.0 |
+
+No face images are stored in this repository.
+
+## References
+
+- B. Egger, M. Siegel, R. Arora, A. A. Soltani, I. Yildirim, J. Tenenbaum. *Inverse Rendering Best Explains Face
+  Perception Under Extreme Illuminations.*
+- A. S. Georghiades, P. N. Belhumeur, D. J. Kriegman. *From Few to Many: Illumination Cone Models for Face Recognition
+  under Variable Lighting and Pose.* IEEE TPAMI, 2001.
+- K.-C. Lee, J. Ho, D. J. Kriegman. *Acquiring Linear Subspaces for Face Recognition under Variable Lighting.*
+  IEEE TPAMI, 2005.
+- L. Yang et al. *Depth Anything V2.* 2024.
+- Qwen Team. *Qwen2.5-VL Technical Report.* 2025.
+
+## Author
+
+**Jakir Hussain Rifat**, MSc Artificial Intelligence, FAU Erlangen-Nürnberg.
+Developed for the course *Computational Visual Perception*, with AI assistance (Claude Code) under the author's direction.
