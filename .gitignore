@@ -22,3 +22,4 @@ logs/
 slides/*.pptx
 slides/*.pdf
 slides/deck_numbers.json
+*.md5

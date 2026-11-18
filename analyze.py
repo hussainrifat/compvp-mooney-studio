@@ -67,10 +67,17 @@ def depth_analysis(meta: pd.DataFrame) -> dict:
     # figure 1: box plot by light strength + baseline
     fig, ax = plt.subplots(figsize=(6, 4))
     data = [df[df.strength == s].pearson for s in STRENGTHS] + [base]
-    ax.boxplot(data, tick_labels=STRENGTHS + ["chance\n(other face)"])
-    ax.axhline(0, color="grey", lw=0.8)
-    ax.set_ylabel("Pearson r (original depth vs. Mooney depth)")
-    ax.set_title("Depth Anything V2: does the Mooney keep the 3D shape?")
+    navy, royal, grey = "#021E69", "#005ADB", "#8A97B1"
+    bp = ax.boxplot(data, tick_labels=STRENGTHS + ["chance\n(other face)"], patch_artist=True, widths=0.55,
+                    medianprops=dict(color=royal, lw=2), whiskerprops=dict(color=navy), capprops=dict(color=navy),
+                    flierprops=dict(marker="o", markeredgecolor=navy, markersize=4))
+    for i, box in enumerate(bp["boxes"]):
+        box.set(facecolor="#EEF4FD" if i < 3 else "#F2F4F7", edgecolor=navy if i < 3 else grey)
+    ax.axhline(0, color=grey, lw=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.set_ylabel("Pearson r (original depth vs. Mooney depth)", color=navy)
+    ax.set_title("Depth Anything V2: does the Mooney keep the 3D shape?", color=navy)
     fig.tight_layout(); fig.savefig(FIG / "depth_correlation_by_strength.png", dpi=200); plt.close(fig)
 
     # figure 2: best / median / worst examples
