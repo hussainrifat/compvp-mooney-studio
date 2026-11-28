@@ -21,8 +21,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ZIP = ROOT / "CompVP_Part2_Rifat.zip"
 VIDEO = HERE / "video/CompVP_Part2_summary.mp4"
-CODE = ["prepare_stimuli.py", "timing_test.py", "run_conditions.py", "plot_results.py",
-        "summary_figures.py", "make_video.py", "prepare_voice.py", "build_submission.py", "requirements.txt"]
 CONDITIONS = {"SteadyState": 20, "MooneyFirst": 20, "RGBFirst": 20}
 
 
@@ -49,6 +47,11 @@ def check(stage: Path) -> list[str]:
     dur = int(h) * 3600 + int(m) * 60 + float(s)
     if not (30 <= dur <= 60.5) or "Video: h264" not in out or "Audio: aac" not in out:
         err.append(f"video: {dur:.1f} s, h264={'Video: h264' in out}, aac={'Audio: aac' in out}")
+    top = sorted(p.name for p in stage.iterdir())
+    if top != sorted(["Original", "Mooney", "Results", "README.md", VIDEO.name]):
+        err.append(f"unexpected top level: {top}")
+    if sorted(p.name for p in (stage / "Results").iterdir()) != sorted(CONDITIONS):
+        err.append("Results/ must contain exactly SteadyState, RGBFirst, MooneyFirst")
     readme = (stage / "README.md").read_text()
     if "Jakir Hussain Rifat" not in readme:
         err.append("README has no team member name")
@@ -63,12 +66,11 @@ def main():
         for kind in ("Original", "Mooney"):
             shutil.copytree(ROOT / "project/Subset" / kind, stage / kind,
                             ignore=shutil.ignore_patterns(".DS_Store"))
-        shutil.copytree(ROOT / "Results", stage / "Results", ignore=shutil.ignore_patterns(".DS_Store"))
+        for cond in CONDITIONS:                       # exact format: only the three condition folders
+            shutil.copytree(ROOT / "Results" / cond, stage / "Results" / cond,
+                            ignore=shutil.ignore_patterns(".DS_Store"))
         shutil.copy(VIDEO, stage / VIDEO.name)
         shutil.copy(HERE / "readme_part2.md", stage / "README.md")
-        (stage / "Code").mkdir()
-        for c in CODE:
-            shutil.copy(HERE / c, stage / "Code" / c)
 
         errors = check(stage)
         if errors:
@@ -77,7 +79,7 @@ def main():
         with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
             for p in sorted(stage.rglob("*")):
                 if p.is_file():
-                    z.write(p, p.relative_to(stage.parent))
+                    z.write(p, p.relative_to(stage))      # folders at the zip root, as in Part 1
     with zipfile.ZipFile(ZIP) as z:
         assert z.testzip() is None
         n = len(z.namelist())
