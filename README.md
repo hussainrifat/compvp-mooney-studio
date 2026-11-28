@@ -22,7 +22,7 @@
 Mooney images are two-tone pictures of faces or objects under strong light. Humans can still see a face and even its
 3D shape in them; this project asks **how well state-of-the-art computer vision systems do the same**.
 
-The repository contains the complete pipeline for Part 1 of the *Computational Visual Perception* project
+The repository contains the complete pipeline for Parts 1 and 2 of the *Computational Visual Perception* project
 (FAU Erlangen-Nürnberg):
 
 1. **Data**: 100 faces from the Extended Yale Face Database B, selected with a reproducible, stratified rule
@@ -82,6 +82,7 @@ python app.py            # opens http://127.0.0.1:7860
 ├── analyze.py             # original-vs-Mooney analysis and figures
 ├── check_submission.py    # verifies folder structure, builds the zip and its md5
 ├── slides/build_deck.js   # builds the result slides (pptxgenjs)
+├── part2/                 # Part 2: flyvis simulations, figures, summary video, submission build
 ├── assets/                # logo
 └── requirements.txt
 ```
@@ -153,6 +154,42 @@ python check_submission.py --pptx slides.pptx --zip submission.zip
 - The VLM recognises fewer faces in Mooney images and often reads the light/shadow boundary as a turned head.
   When it does name a light direction on a Mooney image, it is right in 19 of 21 cases.
 
+## Part 2: Mooney faces in a simulated fly visual system
+
+The ten selected faces (original and Mooney) are fed into [flyvis](https://github.com/TuragaLab/flyvis), a
+connectome-constrained model of the fly visual system (45,669 neurons, 64 cell types, 721 hexagonal columns),
+using the best pretrained network of ensemble `flow/0000`. The code and its own environment (Python 3.11) are in `part2/`.
+
+| Condition | Presentation | Measured |
+|---|---|---|
+| SteadyState | 2 s fade-in, image for 1 s | end of the 1 s (settled) |
+| MooneyFirst | Mooney 1 s, then original 1 s | 70 ms after the switch |
+| RGBFirst | original 1 s, then Mooney 1 s | 70 ms after the switch |
+
+The timing comes from `timing_test.py`. The whole network settles to within 1 % after about 0.5 s, and after a switch
+T5 and the medulla peak at about 70 ms.
+
+```bash
+cd part2
+python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python prepare_stimuli.py     # images -> 721 hexagonal photoreceptor columns (BoxEye)
+python timing_test.py         # settling time and switch transients
+python run_conditions.py      # SteadyState, MooneyFirst, RGBFirst for all 10 faces
+python plot_results.py        # whole-network figures (as Fig. 1g of the paper) -> Results/<condition>/
+python summary_figures.py     # comparison figures -> Results/Summary/
+```
+
+Findings:
+
+- **SteadyState:** original and Mooney give similar activity maps. The mean correlation across columns is about 0.89
+  in every region and 0.83 in T4/T5. The network follows local brightness; nothing in it is specific to faces.
+- **The order effect is short-lived and asymmetric.** 70 ms after switching from a Mooney to the original, a "ghost"
+  of the Mooney remains in Mi1, Tm3, Tm9, C2 and T4/T5: similarity to the original's steady state is 0.70–0.75 in the
+  medulla and T4/T5. The switch from original to Mooney leaves almost no trace (0.91–0.97), because the Mooney is a
+  thresholded version of the original.
+- **No lasting memory:** after 0.2–0.3 s the first image has no effect. Humans, in contrast, keep a lasting
+  recognition benefit when they see the original before its Mooney.
+
 ## Data and models
 
 | Component | Source | Licence |
@@ -160,6 +197,7 @@ python check_submission.py --pptx slides.pptx --zip submission.zip
 | Extended Yale Face Database B (cropped) | Georghiades et al.; Lee et al. | research use; **not redistributed here** |
 | Depth Anything V2 Small | `depth-anything/Depth-Anything-V2-Small-hf` | Apache-2.0 |
 | Qwen2.5-VL 7B Instruct | `qwen2.5vl:7b` (Ollama) | Apache-2.0 |
+| flyvis 1.2.0 (pretrained models) | `TuragaLab/flyvis` | MIT |
 
 No face images are stored in this repository.
 
@@ -171,5 +209,7 @@ No face images are stored in this repository.
   under Variable Lighting and Pose.* IEEE TPAMI, 2001.
 - K.-C. Lee, J. Ho, D. J. Kriegman. *Acquiring Linear Subspaces for Face Recognition under Variable Lighting.*
   IEEE TPAMI, 2005.
+- J. K. Lappalainen et al. *Connectome-constrained networks predict neural activity across the fly visual system.*
+  Nature, 2024.
 - L. Yang et al. *Depth Anything V2.* 2024.
 - Qwen Team. *Qwen2.5-VL Technical Report.* 2025.

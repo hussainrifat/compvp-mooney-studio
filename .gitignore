@@ -23,3 +23,16 @@ slides/*.pptx
 slides/*.pdf
 slides/deck_numbers.json
 *.md5
+
+# Part 2 local environment and upstream repo copy
+part2/.venv/
+part2/flyvis_repo/
+part2/.env
+# (tutorial notebooks are unmodified upstream copies)
+
+# Part 2 outputs derived from the face images
+Results/
+part2/outputs/
+part2/stimuli/
+part2/video/
+part2/notebooks/
