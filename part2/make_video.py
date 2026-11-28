@@ -102,7 +102,7 @@ def slide(i, title, caption):
                   "activity follows local brightness, not faces."),
                  ("Order:", "Mooney → original leaves a Mooney 'ghost' in Mi1, Tm3, T4 for ~100 ms;\n"
                   "original → Mooney barely leaves a trace."),
-                 ("Memory:", "after ~0.3 s the first image is forgotten,\nno lasting priming as in human Mooney perception.")]
+                 ("Robust:", "the order asymmetry holds in all 10 best models;\nthe best model forgets the first image after ~0.3 s.")]
         for k, (head, body) in enumerate(lines):
             y = 0.74 - k * 0.2
             fig.text(0.08, y, head, fontsize=26, color=ACCENT, weight="bold", va="top")

@@ -177,6 +177,7 @@ python timing_test.py         # settling time and switch transients
 python run_conditions.py      # SteadyState, MooneyFirst, RGBFirst for all 10 faces
 python plot_results.py        # whole-network figures (as Fig. 1g of the paper) -> Results/<condition>/
 python summary_figures.py     # comparison figures -> Results/Summary/
+python ensemble_check.py      # robustness check with the 10 best models
 ```
 
 Findings:
@@ -187,7 +188,10 @@ Findings:
   of the Mooney remains in Mi1, Tm3, Tm9, C2 and T4/T5: similarity to the original's steady state is 0.70–0.75 in the
   medulla and T4/T5. The switch from original to Mooney leaves almost no trace (0.91–0.97), because the Mooney is a
   thresholded version of the original.
-- **No lasting memory:** after 0.2–0.3 s the first image has no effect. Humans, in contrast, keep a lasting
+- **Robust across models:** `ensemble_check.py` repeats the analysis with the 10 best models of the ensemble. The
+  asymmetric order effect holds in all 10. Only model 000 becomes fully stationary within 1 s; the others keep
+  changing slowly, so the exact timing is model-specific.
+- **No lasting memory (best model):** after 0.2–0.3 s the first image has no effect. Humans, in contrast, keep a lasting
   recognition benefit when they see the original before its Mooney.
 
 ## Data and models
