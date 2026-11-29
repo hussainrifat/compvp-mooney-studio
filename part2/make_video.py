@@ -38,7 +38,7 @@ SCENES = [
     ('Order effect: a short-lived ghost',
      'Order matters, but briefly. After a Mooney, a ghost of it stays for about a hundred milliseconds. The other order leaves almost no trace.'),
     ('Take-aways',
-     'So the fly forgets within a third of a second, unlike humans.'),
+     'The asymmetry holds in all ten best models, and the best model forgets within a third of a second.'),
 ]
 SPOKEN = {"flyvis": "fly-vis", "Mi1": "M I 1", "Tm3": "T M 3", "T4 and T5": "T4 and T5",
           "0.89": "zero point eight nine", "0.3": "zero point three"}

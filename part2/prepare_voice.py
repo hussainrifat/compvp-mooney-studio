@@ -69,6 +69,11 @@ def main():
         run(["-i", str(SRC), "-af", f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,{CLEAN}",
              "-ar", "48000", "-ac", "1", str(tmp)])
         cleaned.append(tmp)
+    # a separately recorded replacement for one scene: video/voice/sceneN.<ext> (e.g. scene5.m4a)
+    for i in range(1, len(cleaned) + 1):
+        for f in sorted(SRC.parent.glob(f"scene{i}.*")):
+            run(["-i", str(f), "-af", CLEAN, "-ar", "48000", "-ac", "1", str(cleaned[i - 1])])
+            print(f"scene {i}: using {f.name}")
     lengths = [length(p) for p in cleaned]
     factor = max(sum(lengths) / (TARGET_TOTAL - PAUSE * len(lengths)), 1.0)
     print("scene lengths after pause trimming:", [round(x, 1) for x in lengths],
