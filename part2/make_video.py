@@ -30,15 +30,15 @@ INK, MUTED, ACCENT = "#1f1f1e", "#6b6b66", "#155EEF"
 # (title, narration shown as caption, text sent to the speech engine)
 SCENES = [
     ("Mooney faces in a fly's eye",
-     'How does a simulated fly visual system respond to Mooney faces? I tested ten faces in flyvis.'),
+     "Hi! In Part 1, I made Mooney versions of ten faces. Now I showed them to flyvis, a model of the fly's visual system."),
     ('Model, stimuli and timing',
-     'The model has forty-five thousand neurons. It settles within half a second, so I measure seventy milliseconds after each image switch.'),
+     'It has forty-five thousand neurons and settles in half a second, so I measure seventy milliseconds after each image switch.'),
     ('SteadyState: original vs. Mooney',
-     'In the steady state, original and Mooney give similar activity. The network follows brightness, not faces.'),
+     'Shown alone, original and Mooney look almost the same. The fly sees bright and dark patches, not a face.'),
     ('Order effect: a short-lived ghost',
-     'Order matters, but briefly. After a Mooney, a ghost of it stays for about a hundred milliseconds. The other order leaves almost no trace.'),
+     'But order matters, briefly. After a Mooney, its pattern lingers for about a hundred milliseconds. The other way round, almost nothing is left, because a Mooney is just a thresholded original.'),
     ('Take-aways',
-     'The asymmetry holds in all ten best models, and the best model forgets within a third of a second.'),
+     'This held in all ten best models. And the best model forgets fast: after a third of a second, the first image is gone.'),
 ]
 SPOKEN = {"flyvis": "fly-vis", "Mi1": "M I 1", "Tm3": "T M 3", "T4 and T5": "T4 and T5",
           "0.89": "zero point eight nine", "0.3": "zero point three"}

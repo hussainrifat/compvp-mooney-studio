@@ -17,13 +17,14 @@ SRC = HERE / "video/voice/voice_full.m4a"
 BUILD = HERE / "video/build"
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 
-# set by hand if the automatic split fails, e.g. first take: [1.75, 17.6, 45.8, 72.7, 100.3, 115.5]
-MANUAL_CUTS = None
+# set by hand if the automatic split fails (speech start, 4 pause middles, speech end);
+# final take (2026-11-29): the scene pauses are 0.9-1.4 s, made of shorter pieces
+MANUAL_CUTS = [0.6, 10.55, 19.45, 28.8, 44.4, 55.6]
 TARGET_TOTAL = 59.5            # max video length (s) incl. the 0.3 s pause make_video adds per scene
 PAUSE = 1.2                    # must match make_video.PAUSE
-CLEAN = ("highpass=f=80,"
-         "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.05:"
-         "stop_periods=-1:stop_duration=0.4:stop_threshold=-40dB:stop_silence=0.4")
+# trim only the silence at the start and end of each scene; natural pauses inside stay
+TRIM = "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.15"
+CLEAN = f"highpass=f=80,{TRIM},areverse,{TRIM},areverse"
 
 
 def run(args):
